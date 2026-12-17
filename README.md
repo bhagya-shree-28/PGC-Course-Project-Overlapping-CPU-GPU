@@ -240,7 +240,7 @@ The sample count and capture duration should be kept similar when collecting new
 
 ## 7. Results and Observations
 
-The following values are calculated from the supplied Nsight Systems SQLite reports.
+The following values are calculated from the supplied Perfetto Systems SQLite reports.
 
 | Metric | Baseline | Optimized |
 |---|---:|---:|
@@ -277,7 +277,7 @@ The supplied GPU monitoring files contain 30 baseline samples and 10 optimized s
 
 The experiment demonstrates that asynchronous H2D transfers using pinned host memory, CUDA streams, CUDA events, and double buffering can overlap data movement with GPU kernel execution.
 
-In the supplied Nsight Systems results, the baseline has no observed H2D/kernel overlap, whereas the optimized implementation has **40.3% overlap** across the recorded H2D upload duration. This supports the use of pipelined data transfer and computation to reduce serialization in GPU workloads.
+In the supplied Perfetto Systems results, the baseline has no observed H2D/kernel overlap, whereas the optimized implementation has **40.3% overlap** across the recorded H2D upload duration. This supports the use of pipelined data transfer and computation to reduce serialization in GPU workloads.
 
 For a complete performance conclusion, compare the main-run wall-clock time, throughput, and images per second using repeated runs under the same conditions.
 
