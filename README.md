@@ -110,6 +110,9 @@ nvidia-smi
 nsys --version
 ```
 
+<img width="1862" height="663" alt="01_setup_check" src="https://github.com/user-attachments/assets/9d5dc418-fed2-4c7b-a5e6-7deec1eccf1d" />
+
+
 ## 5. Dataset and Model
 
 - **Dataset:** CIFAR-10 test split (10,000 images).
@@ -162,12 +165,15 @@ This performs a separate profiling pass and saves a Chrome trace named:
 ```text
 trace_baseline.json
 ```
+<img width="414" height="353" alt="03_baseline_smi csv" src="https://github.com/user-attachments/assets/01d16c35-1181-4273-9652-1f5f2659879e" />
+
 
 ### Step 4: Run the optimized version with PyTorch profiling
 
 ```bash
 python cifar_overlap_fixed.py --mode optimized --batches 100 --batch-size 128 --profile --profile-batches 10
 ```
+<img width="1742" height="582" alt="04_optimised_console" src="https://github.com/user-attachments/assets/b265f48c-27d8-4105-87ac-57e59e39c079" />
 
 This saves:
 
@@ -177,20 +183,8 @@ trace_optimized.json
 
 The profiling pass is separate from the main timing measurement so profiler instrumentation does not affect the reported main execution time.
 
-### Step 5: Open the baseline trace in Perfetto
 
-1. Open the Perfetto Trace Viewer:
-
-   https://ui.perfetto.dev/
-
-2. Select **Open Trace File**.
-3. Select `trace_baseline.json` from the project directory.
-4. Wait for the trace to load.
-5. Inspect the recorded CPU operations and execution timeline.
-
-The baseline trace can be used to examine the sequence of data preparation, memory operations, and computation.
-
-### Step 6: Open the optimized trace in Perfetto
+### Step 5: Open the optimized trace in Perfetto
 
 1. Open https://ui.perfetto.dev/.
 2. Select **Open Trace File**.
@@ -200,7 +194,7 @@ The baseline trace can be used to examine the sequence of data preparation, memo
 
 The optimized trace should be compared with the baseline trace to identify whether asynchronous operations are scheduled concurrently.
 
-### Step 7: Analyze and compare execution traces
+### Step 6: Analyze and compare execution traces
 
 Compare `trace_baseline.json` and `trace_optimized.json` using Perfetto.
 
@@ -214,8 +208,15 @@ Observe the following:
 
 Record the observations and capture screenshots of both traces.
 
+Baseline - 
+<img width="1920" height="1032" alt="05_trace_baseline_perfetto" src="https://github.com/user-attachments/assets/ce73658d-3ce3-40b4-a83b-fdadc8ed1b1b" />
 
-### Step 8: Capture GPU utilization (optional)
+Optimized - 
+<img width="1920" height="1032" alt="06_trace_optimized_perfetto" src="https://github.com/user-attachments/assets/04c99ea9-1b14-47c1-8a31-27a2fce7d0a9" />
+
+
+
+### Step 7: Capture GPU utilization (optional)
 
 In a separate terminal, start GPU monitoring before running the experiment.
 
@@ -252,15 +253,15 @@ The following values are calculated from the supplied Nsight Systems SQLite repo
 
 ### Graph 1: H2D transfer and overlap comparison
 
-![H2D transfer and overlap comparison](results/h2d_overlap_comparison.png)
+![H2D transfer and overlap comparison](results/graphs/h2d_overlap_comparison.png)
 
 ### Graph 2: Percentage of H2D time overlapping kernel execution
 
-![Copy-compute overlap percentage](results/overlap_percentage.png)
+![Copy-compute overlap percentage](results/graphs/overlap_percentage.png)
 
 ### Graph 3: GPU utilization samples
 
-![GPU utilization samples](results/gpu_utilization_samples.png)
+![GPU utilization samples](results/graphs/gpu_utilization_samples.png)
 
 The supplied GPU monitoring files contain 30 baseline samples and 10 optimized samples. Their capture lengths differ, so the utilization graph is descriptive and should not be treated as a controlled performance comparison.
 
@@ -287,9 +288,11 @@ The following is a suggested project layout. Keep the script names and result fi
 ```text
 project/
 │
-├── cifar_overlap_fixed.py
-├── check_overlap.py
 ├── README.md
+|
+├── src/
+|    ├── cifar_overlap_fixed.py
+|     ├── check_overlap.py
 │
 ├── data/
 │   └── CIFAR-10 dataset (downloaded automatically)
@@ -297,7 +300,9 @@ project/
 ├── results/
 │   ├── h2d_overlap_comparison.png
 │   ├── overlap_percentage.png
-│   ├── gpu_utilization_samples.png
+│   └── gpu_utilization_samples.png
+|
+├──trace/
 │   ├── baseline_nsys.nsys-rep
 │   ├── optimized_nsys.nsys-rep
 │   ├── baseline_nsys.sqlite
@@ -311,34 +316,3 @@ project/
     └── Python virtual environment
 ```
 
-## 10. Result Files and Screenshots
-
-Use the `results/` folder to store the following experiment evidence:
-
-- Nsight Systems baseline timeline.
-- Nsight Systems optimized timeline showing separate copy and compute streams.
-- Baseline and optimized terminal output.
-- Copy–compute overlap analysis output.
-- GPU utilization monitoring output.
-- Generated graphs comparing the two implementations.
-
-Suggested screenshot placeholders:
-
-```markdown
-![Baseline Nsight timeline](results/baseline_timeline.png)
-
-![Optimized Nsight timeline](results/optimized_timeline.png)
-
-![Baseline execution output](results/baseline_output.png)
-
-![Optimized execution output](results/optimized_output.png)
-```
-
-Replace these image paths with the actual screenshot filenames when you add them to `results/`.
-
-## 11. References
-
-- NVIDIA CUDA C++ Programming Guide: https://docs.nvidia.com/cuda/cuda-c-programming-guide/
-- NVIDIA Nsight Systems Documentation: https://docs.nvidia.com/nsight-systems/
-- PyTorch Documentation: https://pytorch.org/docs/stable/index.html
-- CIFAR-10 Dataset: https://www.cs.toronto.edu/~kriz/cifar.html
