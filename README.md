@@ -13,7 +13,7 @@ This experiment investigates whether **asynchronous host-to-device (H2D) data tr
 - Implement asynchronous H2D transfers using pinned host memory.
 - Use separate CUDA streams for data transfer and computation.
 - Apply double buffering so that one batch can be uploaded while another batch is processed.
-- Profile both implementations using NVIDIA Nsight Systems.
+- Profile both implementations using NVIDIA Perfetto Systems.
 - Measure H2D transfer duration and determine how much transfer time overlaps with GPU kernel execution.
 - Compare the baseline and optimized execution traces.
 
@@ -63,7 +63,7 @@ The goal is to overlap data transfer and computation rather than execute them as
 - PyTorch
 - Torchvision
 - NumPy
-- NVIDIA Nsight Systems
+- Perfetto Systems
 - NVIDIA System Management Interface (`nvidia-smi`)
 
 > Install a PyTorch build compatible with the installed NVIDIA driver and the CUDA runtime supported by that PyTorch build. A separately installed CUDA Toolkit is not necessarily required to run PyTorch.
@@ -177,47 +177,43 @@ trace_optimized.json
 
 The profiling pass is separate from the main timing measurement so profiler instrumentation does not affect the reported main execution time.
 
-### Step 5: Capture Nsight Systems traces
+### Step 5: Open the baseline trace in Perfetto
 
-Run the following commands to generate Nsight Systems reports.
+1. Open the Perfetto Trace Viewer:
 
-Baseline:
+   https://ui.perfetto.dev/
 
-```bash
-nsys profile --trace=cuda,nvtx,osrt -o results/baseline_nsys python cifar_overlap_fixed.py --mode baseline --batches 100 --batch-size 128
-```
+2. Select **Open Trace File**.
+3. Select `trace_baseline.json` from the project directory.
+4. Wait for the trace to load.
+5. Inspect the recorded CPU operations and execution timeline.
 
-Optimized:
+The baseline trace can be used to examine the sequence of data preparation, memory operations, and computation.
 
-```bash
-nsys profile --trace=cuda,nvtx,osrt -o results/optimized_nsys python cifar_overlap_fixed.py --mode optimized --batches 100 --batch-size 128
-```
+### Step 6: Open the optimized trace in Perfetto
 
-The output reports can be opened in NVIDIA Nsight Systems to inspect CUDA API activity, memory transfers, kernel execution, and stream timelines.
+1. Open https://ui.perfetto.dev/.
+2. Select **Open Trace File**.
+3. Load `trace_optimized.json`.
+4. Inspect the recorded execution timeline.
+5. Examine the relationship between data-transfer operations and computation operations.
 
-### Step 6: Export Nsight reports to SQLite
+The optimized trace should be compared with the baseline trace to identify whether asynchronous operations are scheduled concurrently.
 
-If SQLite exports are not already available:
+### Step 7: Analyze and compare execution traces
 
-```bash
-nsys export --type sqlite --output results/baseline_nsys.sqlite results/baseline_nsys.nsys-rep
-nsys export --type sqlite --output results/optimized_nsys.sqlite results/optimized_nsys.nsys-rep
-```
+Compare `trace_baseline.json` and `trace_optimized.json` using Perfetto.
 
-### Step 7: Measure copy–compute overlap
+Observe the following:
 
-Run the overlap analysis script:
+- CPU operation execution and scheduling.
+- Memory transfer operations recorded in the trace.
+- GPU kernel execution events, if captured.
+- Whether transfer and computation events overlap in time.
+- Differences in the execution timeline between baseline and optimized implementations.
 
-```bash
-python check_overlap.py results/baseline_nsys.sqlite
-python check_overlap.py results/optimized_nsys.sqlite
-```
+Record the observations and capture screenshots of both traces.
 
-The script reports:
-- Number of H2D uploads that overlap a GPU kernel.
-- Total H2D upload duration.
-- Time shared by H2D uploads and kernel execution.
-- Percentage of H2D upload time that overlaps kernel execution.
 
 ### Step 8: Capture GPU utilization (optional)
 
